@@ -198,3 +198,41 @@ print(len(list(c.list_runs(project_name='udemyaiagent-local', limit=10, order_by
 State is in-memory (`InMemorySaver`): restarting the app loses the
 conversation. That is fine for this course app; production use
 needs a durable checkpointer (Postgres/SQLite).
+
+## Upstream sync (2026-12-30)
+
+This fork was 62 commits behind `ed-donner/agents:main`. The fork's
+`main` was fast-forwarded to upstream `4e7de607` ("Fixes in weeks 3
+to 6: Sidekick call limit, privacy and startup errors, PowerShell
+commands, and lab errors") in a detached worktree, then the
+Splash-provider PR was rebased onto it. Upstream had rewritten the
+internals of `app.py` and `sidekick.py`; the local Splash default
+was preserved through the rebase. What upstream changed:
+
+**`app.py`**
+- `setup()` now catches MCP-startup failures and reports the problem
+  in the chat instead of crashing the app.
+- New **Decline** button: `resume(history, approved=False)` rejects
+  paused actions and finishes the turn instead of retrying them.
+- `approval_buttons()` helper shows Approve/Decline only while the
+  Sidekick is waiting; `process_message` guards against clicking
+  before setup finishes or while paused.
+- `reset()` reuses `setup()` instead of duplicating its logic.
+
+**`sidekick.py`**
+- Run config moved to `self.config` in `__init__` (the
+  `thread_id` metadata and `sidekick` tag from the local tracing
+  change now live there).
+- Model-call limit is now `MAX_MODEL_CALLS` with
+  `exit_behavior="error"`; `ModelCallLimitExceededError` stops the
+  attempt cleanly with a message instead of crashing.
+- `TolerateToolErrors` marks failed tool calls with
+  `status="error"`; the evaluator sees which calls failed or were
+  declined, and which belong to earlier requests (`turn_start`).
+- `evaluate()` takes a single request string (success criteria are
+  embedded in the request, PII-redacted) instead of separate
+  message/criteria arguments.
+
+The local provider switch (`make_model`, `--openai` /
+`SIDEKICK_PROVIDER`) is unchanged by the sync: Splash remains the
+default, OpenAI remains the opt-in.
