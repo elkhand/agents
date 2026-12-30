@@ -236,3 +236,14 @@ was preserved through the rebase. What upstream changed:
 The local provider switch (`make_model`, `--openai` /
 `SIDEKICK_PROVIDER`) is unchanged by the sync: Splash remains the
 default, OpenAI remains the opt-in.
+
+### Where the model choice is defined
+
+This folder uses `SIDEKICK_PROVIDER` (not `USE_SPLASH` like the
+other weeks): `local` (default) or `openai`, set via
+`--openai`, the environment, or `Sidekick(provider=…)`.
+`SPLASH_MODEL`, `SPLASH_BASE_URL`, and `SPLASH_API_KEY` all have
+working defaults. `SPLASH_API_KEY` is **not a real secret** — your
+Splash server is unauthenticated on loopback, but the OpenAI SDKs
+require a non-empty key string, so `local` is the standard
+placeholder.
