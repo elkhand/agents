@@ -8,6 +8,13 @@ for a one-off run).
 
 import os
 
+from dotenv import load_dotenv
+
+# Load the repo-root .env before reading model ids, so config.py works
+# when imported standalone (css_agent / qa_agent / orchestrator), not
+# only via agent_loop.py. Idempotent when the caller already loaded it.
+load_dotenv(override=True)
+
 USE_SPLASH = os.environ.get("USE_SPLASH", "") == "1"
 if USE_SPLASH:
     # Local Splash: every ADK agent in the loop runs on the local
