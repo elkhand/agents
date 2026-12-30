@@ -45,6 +45,26 @@ class EvaluatorOutput(BaseModel):
     )
 
 
+def make_model(provider: str | None = None):
+    """Pick the chat model: local Splash by default, OpenAI via flag/env.
+
+    Local mirrors the CrewAI coursework pattern (stock_picker): an
+    OpenAI-compatible endpoint at http://127.0.0.1:8000/v1 with the
+    bare model id from /v1/models. OpenAI (gpt-5.4-mini) is selected
+    with provider="openai" or SIDEKICK_PROVIDER=openai.
+    """
+    provider = (provider or os.getenv("SIDEKICK_PROVIDER", "local")).lower()
+    if provider == "openai":
+        return ChatOpenAI(model="gpt-5.4-mini")
+    if provider != "local":
+        raise ValueError(f"Unknown SIDEKICK_PROVIDER {provider!r} (expected 'local' or 'openai')")
+    return ChatOpenAI(
+        model=os.getenv("SPLASH_MODEL", "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0"),
+        base_url=os.getenv("SPLASH_BASE_URL", "http://127.0.0.1:8000/v1"),
+        api_key=os.getenv("SPLASH_API_KEY", "local"),
+        temperature=0.2,
+    )
+
 WORKER_PROMPT = """You are Sidekick, a capable personal assistant who completes tasks for the user.
 You have a real web browser, a sandbox filesystem, web search, Wikipedia, and the ability to send push notifications.
 When you use the browser, navigate to a page and read it with a snapshot rather than clicking around unnecessarily.
@@ -74,9 +94,10 @@ class TolerateToolErrors(AgentMiddleware):
 
 
 class Sidekick:
-    def __init__(self):
+    def __init__(self, provider: str | None = None):
+        self.provider = (provider or os.getenv("SIDEKICK_PROVIDER", "local")).lower()
         self.sidekick_id = str(uuid.uuid4())
-        self.config = {"configurable": {"thread_id": self.sidekick_id}}
+        self.config = {"configurable": {"thread_id": self.sidekick_id}, "metadata": {"thread_id": self.sidekick_id}, "tags": ["sidekick"]}
         self.memory = InMemorySaver()
         self.tools = None
         self.sessions = None
@@ -92,7 +113,7 @@ class Sidekick:
         os.makedirs(SANDBOX, exist_ok=True)
         self.tools, self.sessions = await get_all_tools(SANDBOX)
         self.worker = create_agent(
-            model="openai:gpt-5.4-mini",
+            model=make_model(self.provider),
             tools=self.tools,
             system_prompt=f"{WORKER_PROMPT}\nToday is {datetime.now():%A %d %B %Y}.",
             middleware=[
@@ -107,7 +128,7 @@ class Sidekick:
             ],
             checkpointer=self.memory,
         )
-        self.evaluator = ChatOpenAI(model="gpt-5.4-mini").with_structured_output(EvaluatorOutput)
+        self.evaluator = make_model(self.provider).with_structured_output(EvaluatorOutput)
 
     async def evaluate(self, request: str, last_reply: str, tools_used: list[str]) -> EvaluatorOutput:
         prompt = f"""You decide whether an assistant has met the success criteria for a task.

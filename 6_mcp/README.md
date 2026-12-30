@@ -1,0 +1,41 @@
+# Week 6 — MCP: agents over the Model Context Protocol
+
+**What this is:** the final week — building a multi-agent trading
+floor where agents do not call each other directly. Instead, each
+agent talks to shared tools through MCP servers (accounts, market,
+push notifications), and a central floor coordinates them. This is
+how real agent systems stay modular: tools are servers, agents are
+clients, and the protocol (not the framework) is the contract.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `1_lab1.ipynb` … `5_lab5.ipynb` | Labs building up to the trading floor |
+| `backend/` | MCP servers and the trading floor: `accounts_server.py`, `market_server.py`, `push_server.py`, `mcp_servers.py`, `trading_floor.py`, `traders.py`, `database.py`, `templates.py`, `tracers.py` |
+| `frontend/` | Vite/TypeScript dashboard |
+| `demo/` | Gradio UI (`app.py` launches it) |
+| `memory/` | Memory experiments for the floor |
+
+## Problems this week teaches you to solve
+
+- Exposing tools as MCP servers so any agent (any framework) can
+  use them without bespoke integrations.
+- Coordinating many agents safely around shared state (accounts,
+  market simulation) with a central floor instead of peer-to-peer
+  chaos.
+- Tracing agent runs locally: `backend/tracers.py` implements a
+  custom `TracingProcessor` that writes spans to a local SQLite
+  database — no external tracing service required.
+- Context engineering: giving agents exactly the market/account
+  context they need, when they need it, through MCP resources and
+  tools rather than giant prompts.
+
+## Run it
+
+```bash
+cd ~/git-repos/elkhand/agents/6_mcp
+uv run app.py   # Gradio dashboard; needs OPENAI_API_KEY in ../.env
+```
+
+`community_contributions/` holds student variants of the floor.

@@ -1,6 +1,8 @@
 """Gradio app for the Sidekick. Run with: uv run app.py"""
 
+import argparse
 import html
+import os
 import traceback
 
 import gradio as gr
@@ -32,7 +34,7 @@ def render_todos(todos):
 
 async def setup():
     """Start a Sidekick. If its MCP servers don't start, say so in the chat."""
-    sidekick = Sidekick()
+    sidekick = Sidekick(provider=os.getenv("SIDEKICK_PROVIDER", "local"))
     try:
         await sidekick.setup()
     except Exception:
@@ -127,4 +129,9 @@ with gr.Blocks(title="Sidekick") as ui:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--openai", action="store_true", help="Use OpenAI gpt-5.4-mini instead of the local Splash model (default)")
+    args, _ = parser.parse_known_args()
+    if args.openai:
+        os.environ["SIDEKICK_PROVIDER"] = "openai"
     ui.launch(inbrowser=True, **LAUNCH_STYLE)
