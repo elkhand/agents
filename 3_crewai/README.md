@@ -1,3 +1,32 @@
+# Week 3 — CrewAI: role-based multi-agent teams
+
+**What this week is about:** building agents as *crews* — teams of
+role-playing agents (researcher, analyst, coder, …) assigned tasks
+in YAML, coordinated by `Process.sequential` or
+`Process.hierarchical`. CrewAI's mental model mirrors a human team:
+each agent has a persona, tools, and a job; a manager agent (in
+hierarchical mode) delegates, reviews, and routes work.
+
+**Problems this week teaches you to solve**
+
+- Splitting a job into specialized roles instead of one overloaded
+  prompt (research → analysis → report; propose → oppose → decide).
+- Letting a manager agent delegate and review instead of scripting
+  every handoff yourself.
+- Producing structured deliverables (reports, code, decisions) from
+  a crew, with per-agent tools and memory.
+- Running crews against a **local** OpenAI-compatible model
+  (Splash) instead of a cloud API — see `coursework/`, which adapts
+  the reference crews to `provider="hosted_vllm"` at
+  `http://127.0.0.1:8000/v1`.
+
+**Layout:** `reference/` holds the six canonical crews
+(`researcher`, `financial_researcher`, `debate`, `coder`,
+`engineering_team`, `stock_picker`); `coursework/` holds local
+adaptations of the same projects (untracked, gitignored `.env`).
+
+---
+
 # Welcome to CrewAI week!
 
 ## Installing Crew
