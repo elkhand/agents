@@ -144,3 +144,30 @@ Glimmer Q8_0 model id, `temperature=0.2`) instead of CrewAI's
 default OpenAI LLM. `SPLASH_MODEL`, `SPLASH_BASE_URL`, and
 `SPLASH_API_KEY` (default `local`) override the defaults. The
 `coursework/` adaptations already default to Splash.
+
+### Where `USE_SPLASH` is defined
+
+`USE_SPLASH` is a **process environment variable**, not a Python
+setting — nothing is hardcoded. Define it one of these ways:
+
+1. **Per run (recommended):** `USE_SPLASH=1 uv run <app>` — affects
+   only that invocation.
+2. **Shell export:** `export USE_SPLASH=1` for a session.
+3. **Repo-root `.env`:** almost every entry point calls
+   `load_dotenv(override=True)` before reading it (Mastra's
+   `env.ts` searches upward for the same file), so a line there
+   works too — but it flips *every* app, so keep it commented out
+   unless you always want local. The one exception is
+   `5_agent_loop/config.py`, which reads the shell environment
+   only.
+
+`SPLASH_MODEL`, `SPLASH_BASE_URL`, and `SPLASH_API_KEY` work the
+same way and all have working defaults, so none of them need to be
+set. `SPLASH_API_KEY` is **not a real secret**: your Splash server
+is unauthenticated on loopback, but the OpenAI SDKs refuse to build
+a client without a non-empty key, so `local` is the standard
+placeholder (it becomes meaningful only if you enable Splash auth
+or expose the server beyond `127.0.0.1`).
+
+**Defaults unchanged:** without `USE_SPLASH=1`, every example uses
+its original cloud model exactly as before.
