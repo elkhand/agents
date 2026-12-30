@@ -129,3 +129,18 @@ https://www.docker.com/products/docker-desktop/
 On Linux, use Docker Desktop for Linux from that page, or install Docker Engine directly: https://docs.docker.com/engine/install/
 
 The first run downloads the container image, so give it a minute the first time.
+
+## Running the reference crews against the local Splash model
+
+Start the Splash server, then run any reference crew with:
+
+```bash
+USE_SPLASH=1 uv run --project 3_crewai/reference/researcher researcher   # example
+```
+
+With `USE_SPLASH=1` every agent in `reference/*/src/*/crew.py` gets
+a `hosted_vllm` LLM pointed at `http://127.0.0.1:8000/v1` (bare
+Glimmer Q8_0 model id, `temperature=0.2`) instead of CrewAI's
+default OpenAI LLM. `SPLASH_MODEL`, `SPLASH_BASE_URL`, and
+`SPLASH_API_KEY` (default `local`) override the defaults. The
+`coursework/` adaptations already default to Splash.

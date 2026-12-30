@@ -25,6 +25,7 @@ import "./env.ts";
 import { join, dirname } from "node:path";
 import { mkdirSync, rmSync, existsSync, readFileSync } from "node:fs";
 import { Agent } from "@mastra/core/agent";
+import { createOpenAI } from "@ai-sdk/openai";
 import { boardTools, makeFilesystem, WORKSPACE } from "./tools.ts";
 import { resetBoard, addGoal, claimTodo, showBoard, BOARD_PATH } from "./board.ts";
 
@@ -70,7 +71,14 @@ const worker = new Agent({
   id: "worker",
   name: "Worker",
   instructions: INSTRUCTIONS,
-  model: "openai/" + (process.env.WORKER_MODEL ?? "gpt-5.4-mini"),
+  // Local Splash: USE_SPLASH=1 points the OpenAI provider at the
+  // local OpenAI-compatible server (see SWAP_AI.md).
+  model: process.env.USE_SPLASH === "1"
+    ? createOpenAI({
+        baseURL: process.env.SPLASH_BASE_URL ?? "http://127.0.0.1:8000/v1",
+        apiKey: process.env.SPLASH_API_KEY ?? "local",
+      }).chat(process.env.SPLASH_MODEL ?? "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0")
+    : "openai/" + (process.env.WORKER_MODEL ?? "gpt-5.4-mini"),
   tools: { ...boardTools, ...(await filesystem.listTools()) },
 });
 

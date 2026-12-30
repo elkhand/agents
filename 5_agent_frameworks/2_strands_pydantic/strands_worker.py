@@ -37,14 +37,19 @@ import board  # noqa: E402
 
 load_dotenv(override=True)
 
-MODEL = os.environ.get("WORKER_MODEL", "gpt-5.4-mini")
+USE_SPLASH = os.environ.get("USE_SPLASH", "") == "1"
+MODEL = os.getenv("SPLASH_MODEL", "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0") if USE_SPLASH else os.environ.get("WORKER_MODEL", "gpt-5.4-mini")
 WORKSPACE = Path(__file__).resolve().parent / "workspace"
 GOAL = "Read notes.txt, translate its contents into natural Spanish, and write the Spanish to spanish.txt."
 # Where the file tools may write: this worker's own workspace when standalone, or
 # the shared site (the board file's folder) when working a Day 5 task.
 WORK_DIR = WORKSPACE if TASK_ID is None else Path(sys.argv[2]).resolve().parent
 
-model = OpenAIModel(client_args={"api_key": os.environ["OPENAI_API_KEY"]}, model_id=MODEL)
+client_args = (
+    {"api_key": os.getenv("SPLASH_API_KEY", "local"), "base_url": os.getenv("SPLASH_BASE_URL", "http://127.0.0.1:8000/v1")}
+    if USE_SPLASH else {"api_key": os.environ["OPENAI_API_KEY"]}
+)
+model = OpenAIModel(client_args=client_args, model_id=MODEL)
 
 
 @tool

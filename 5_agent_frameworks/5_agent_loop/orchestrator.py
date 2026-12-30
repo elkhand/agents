@@ -280,7 +280,7 @@ def _build_agent(team: Team) -> LlmAgent:
         for w in team.workers
     )
     instruction = prompts.ORCHESTRATOR_PROMPT.format(language=team.language, team=team_lines)
-    return LlmAgent(name="orchestrator", model=config.ORCHESTRATOR_MODEL, instruction=instruction, tools=make_tools(team))
+    return LlmAgent(name="orchestrator", model=config.make_model(config.ORCHESTRATOR_MODEL), instruction=instruction, tools=make_tools(team))
 
 
 async def _run(team: Team) -> None:

@@ -28,6 +28,15 @@ load_dotenv(override=True)
 os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
 
 MODEL = "gemini-3.5-flash-lite"
+# Local Splash: USE_SPLASH=1 routes the agent through LiteLLM's
+# OpenAI-compatible endpoint (see SWAP_AI.md).
+if os.getenv("USE_SPLASH", "") == "1":
+    from google.adk.models.lite_llm import LiteLlm
+    MODEL = LiteLlm(
+        model="openai/" + os.getenv("SPLASH_MODEL", "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0"),
+        api_base=os.getenv("SPLASH_BASE_URL", "http://127.0.0.1:8000/v1"),
+        api_key=os.getenv("SPLASH_API_KEY", "local"),
+    )
 WORKSPACE = Path(__file__).resolve().parent / "workspace"
 WORKSPACE.mkdir(exist_ok=True)
 

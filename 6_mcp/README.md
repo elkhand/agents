@@ -39,3 +39,17 @@ uv run app.py   # Gradio dashboard; needs OPENAI_API_KEY in ../.env
 ```
 
 `community_contributions/` holds student variants of the floor.
+
+## Running the trading floor against the local Splash model
+
+Traders and the Researcher accept `"splash"` as the model name,
+which routes through the local OpenAI-compatible server
+(`http://127.0.0.1:8000/v1`, Glimmer Q8_0):
+
+```python
+Trader(name="Local", model_name="splash")
+```
+
+`SPLASH_MODEL`, `SPLASH_BASE_URL`, and `SPLASH_API_KEY` (default
+`local`) override the defaults. All other model names behave as
+before (OpenAI, DeepSeek, Grok, Gemini, OpenRouter).
