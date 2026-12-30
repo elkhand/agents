@@ -46,3 +46,16 @@ Notebooks run in the repo-root environment (`uv run jupyter …` or
 open them in VS Code). `emails.txt` holds sample input for the
 labs. `community_contributions/` contains student variants of the
 same exercises.
+
+## Running against the local Splash model
+
+Start the Splash server (see `4_langchain_langgraph/README.md`), then:
+
+```bash
+USE_SPLASH=1 uv run 1_foundations/twin/app.py
+```
+
+This points the Digital Twin at `http://127.0.0.1:8000/v1` with the
+Glimmer Q8_0 model instead of OpenAI. `SPLASH_MODEL`,
+`SPLASH_BASE_URL`, and `SPLASH_API_KEY` (default `local`) override
+the defaults. Without `USE_SPLASH=1` the app uses OpenAI as before.

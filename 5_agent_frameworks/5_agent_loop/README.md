@@ -23,3 +23,12 @@ Mastra), all working one shared board.
 
 See `lab.md` for the full brief and `catalog.py` / `prompts.py`
 for the game catalog and prompts.
+
+## Running against the local Splash model
+
+Start the Splash server, then run the worker(s) in this folder with
+`USE_SPLASH=1` (e.g. `USE_SPLASH=1 uv run *_worker.py`, or
+`USE_SPLASH=1 npm run worker` for Mastra). The model becomes the
+local Glimmer Q8_0 at `http://127.0.0.1:8000/v1` instead of the
+cloud default. `SPLASH_MODEL`, `SPLASH_BASE_URL`, and
+`SPLASH_API_KEY` (default `local`) override the defaults.

@@ -35,7 +35,19 @@ import board  # noqa: E402
 
 load_dotenv(override=True)
 
-MODEL = f"openai-chat:{os.environ.get('WORKER_MODEL', 'gpt-5.4-mini')}"
+if os.environ.get("USE_SPLASH", "") == "1":
+    # Local Splash via Pydantic AI's OpenAI provider (OpenAI-compatible).
+    from pydantic_ai.models.openai import OpenAIChatModel
+    from pydantic_ai.providers.openai import OpenAIProvider
+    MODEL = OpenAIChatModel(
+        os.getenv("SPLASH_MODEL", "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0"),
+        provider=OpenAIProvider(
+            api_key=os.getenv("SPLASH_API_KEY", "local"),
+            base_url=os.getenv("SPLASH_BASE_URL", "http://127.0.0.1:8000/v1"),
+        ),
+    )
+else:
+    MODEL = f"openai-chat:{os.environ.get('WORKER_MODEL', 'gpt-5.4-mini')}"
 WORKSPACE = Path(__file__).resolve().parent / "workspace"
 GOAL = "Read notes.txt, translate its contents into natural Spanish, and write the Spanish to spanish.txt."
 # Where the file tools may write: this worker's own workspace when standalone, or

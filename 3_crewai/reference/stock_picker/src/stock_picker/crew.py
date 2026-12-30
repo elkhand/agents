@@ -5,6 +5,23 @@ from pydantic import BaseModel, Field
 from crewai_tools import SerperDevTool
 from .tools.push_tool import send_push_notification
 
+# Local Splash support: USE_SPLASH=1 runs every agent on the local
+# OpenAI-compatible server (hosted_vllm, bare model id, like the
+# coursework crews). Otherwise CrewAI's default (OpenAI) is used.
+import os
+from crewai import LLM
+
+def _llm_kwargs():
+    if os.getenv("USE_SPLASH", "") == "1":
+        return {"llm": LLM(
+            model=os.getenv("SPLASH_MODEL", "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0"),
+            provider="hosted_vllm",
+            base_url=os.getenv("SPLASH_BASE_URL", "http://127.0.0.1:8000/v1"),
+            api_key=os.getenv("SPLASH_API_KEY", "local"),
+            temperature=0.2,
+        )}
+    return {}
+
 # memory=True uses gpt-4o-mini, which OpenAI shuts down on January 14, 2027
 # Memory also uses an OpenAI embedding model. Without an OpenAI key, use memory = False, or see CrewAI in guide 9
 memory = Memory(llm="openai/gpt-5.4-mini")
@@ -40,17 +57,17 @@ class StockPicker():
 
     @agent
     def trending_company_finder(self) -> Agent:
-        return Agent(config=self.agents_config['trending_company_finder'],
+        return Agent(**_llm_kwargs(), config=self.agents_config['trending_company_finder'],
                      tools=[SerperDevTool()], memory=memory)
     
     @agent
     def financial_researcher(self) -> Agent:
-        return Agent(config=self.agents_config['financial_researcher'],
+        return Agent(**_llm_kwargs(), config=self.agents_config['financial_researcher'],
                      tools=[SerperDevTool()], memory=memory)
 
     @agent
     def stock_picker(self) -> Agent:
-        return Agent(config=self.agents_config['stock_picker'], 
+        return Agent(**_llm_kwargs(), config=self.agents_config['stock_picker'], 
                      tools=[send_push_notification], memory=memory)
     
     @task
@@ -79,7 +96,7 @@ class StockPicker():
         # To learn how to add knowledge sources to your crew, check out the documentation:
         # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
 
-        manager = Agent(
+        manager = Agent(**_llm_kwargs(), 
             config=self.agents_config['manager'],
             allow_delegation=True
         )

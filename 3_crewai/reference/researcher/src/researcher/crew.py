@@ -1,6 +1,23 @@
 from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
+
+# Local Splash support: USE_SPLASH=1 runs every agent on the local
+# OpenAI-compatible server (hosted_vllm, bare model id, like the
+# coursework crews). Otherwise CrewAI's default (OpenAI) is used.
+import os
+from crewai import LLM
+
+def _llm_kwargs():
+    if os.getenv("USE_SPLASH", "") == "1":
+        return {"llm": LLM(
+            model=os.getenv("SPLASH_MODEL", "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0"),
+            provider="hosted_vllm",
+            base_url=os.getenv("SPLASH_BASE_URL", "http://127.0.0.1:8000/v1"),
+            api_key=os.getenv("SPLASH_API_KEY", "local"),
+            temperature=0.2,
+        )}
+    return {}
 # If you want to run a snippet of code before or after the crew starts,
 # you can use the @before_kickoff and @after_kickoff decorators
 # https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
@@ -20,14 +37,14 @@ class Researcher():
     # https://docs.crewai.com/concepts/agents#agent-tools
     @agent
     def researcher(self) -> Agent:
-        return Agent(
+        return Agent(**_llm_kwargs(), 
             config=self.agents_config['researcher'], # type: ignore[index]
             verbose=True
         )
 
     @agent
     def reporting_analyst(self) -> Agent:
-        return Agent(
+        return Agent(**_llm_kwargs(), 
             config=self.agents_config['reporting_analyst'], # type: ignore[index]
             verbose=True
         )

@@ -46,3 +46,18 @@ uv run app.py   # Gradio; needs OPENAI_API_KEY (and email vars) in ../../.env
 ```
 
 `code/orders.py` is a small orders-domain example used in the labs.
+
+## Running against the local Splash model
+
+Start the Splash server, then:
+
+```bash
+USE_SPLASH=1 uv run app.py   # in 2_openai/deep_research
+```
+
+Every agent (planner, search, writer, email) then runs on the local
+Glimmer Q8_0 model through `OpenAIChatCompletionsModel` instead of
+the OpenAI API. `SPLASH_MODEL`, `SPLASH_BASE_URL`, and
+`SPLASH_API_KEY` (default `local`) override the defaults. Without
+`USE_SPLASH=1` the agents use `DEFAULT_MODEL_NAME` (default
+`gpt-5.4-mini`) as before.

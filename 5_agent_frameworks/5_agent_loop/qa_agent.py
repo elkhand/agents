@@ -79,7 +79,7 @@ async def judge_game(language: str, objective: str, uri: str) -> dict | None:
 
     agent = LlmAgent(
         name="qa_tester",
-        model=config.ORCHESTRATOR_MODEL,
+        model=config.make_model(config.ORCHESTRATOR_MODEL),
         instruction="You are a meticulous QA tester. Use the browser to check the game, then report your verdict.",
         tools=[browser, report_game],
     )

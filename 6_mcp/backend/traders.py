@@ -27,6 +27,7 @@ DEEPSEEK_BASE_URL = "https://api.deepseek.com/v1"
 GROK_BASE_URL = "https://api.x.ai/v1"
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+SPLASH_BASE_URL = os.getenv("SPLASH_BASE_URL", "http://127.0.0.1:8000/v1")
 
 MAX_TURNS = 30
 
@@ -35,9 +36,13 @@ openrouter_client = AsyncOpenAI(base_url=OPENROUTER_BASE_URL, api_key=openrouter
 deepseek_client = AsyncOpenAI(base_url=DEEPSEEK_BASE_URL, api_key=deepseek_api_key or "not-set")
 grok_client = AsyncOpenAI(base_url=GROK_BASE_URL, api_key=grok_api_key or "not-set")
 gemini_client = AsyncOpenAI(base_url=GEMINI_BASE_URL, api_key=google_api_key or "not-set")
+splash_client = AsyncOpenAI(base_url=SPLASH_BASE_URL, api_key=os.getenv("SPLASH_API_KEY", "local"))
 
 
 def get_model(model_name: str):
+    if model_name == "splash":  # local Splash server (see README.md)
+        return OpenAIChatCompletionsModel(
+            model=os.getenv("SPLASH_MODEL", "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0"), openai_client=splash_client)
     if "/" in model_name:
         return OpenAIChatCompletionsModel(model=model_name, openai_client=openrouter_client)
     elif "deepseek" in model_name:

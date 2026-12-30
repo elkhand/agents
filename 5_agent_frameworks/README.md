@@ -40,3 +40,18 @@ cd ~/git-repos/elkhand/agents/5_agent_frameworks/2_strands_pydantic
 uv run pydantic_worker.py            # standalone demo
 uv run pydantic_worker.py 3 board.sqlite   # work one task on a shared board
 ```
+
+## Running the workers against the local Splash model
+
+Start the Splash server, then run any worker with:
+
+```bash
+USE_SPLASH=1 uv run pydantic_worker.py   # example: 2_strands_pydantic/
+```
+
+Each worker routes through the local OpenAI-compatible server
+(`http://127.0.0.1:8000/v1`, Glimmer Q8_0) instead of its cloud
+model. `SPLASH_MODEL`, `SPLASH_BASE_URL`, and `SPLASH_API_KEY`
+(default `local`) override the defaults. ADK-based workers use
+LiteLLM; Mastra uses an OpenAI-compatible provider. The Day 5
+orchestrator routes all of its ADK agents through `config.make_model`.
