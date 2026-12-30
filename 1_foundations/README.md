@@ -72,9 +72,7 @@ setting — nothing is hardcoded. Define it one of these ways:
    `load_dotenv(override=True)` before reading it (Mastra's
    `env.ts` searches upward for the same file), so a line there
    works too — but it flips *every* app, so keep it commented out
-   unless you always want local. The one exception is
-   `5_agent_loop/config.py`, which reads the shell environment
-   only.
+   unless you always want local.
 
 `SPLASH_MODEL`, `SPLASH_BASE_URL`, and `SPLASH_API_KEY` work the
 same way and all have working defaults, so none of them need to be
